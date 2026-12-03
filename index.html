@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Latih — Belajar dari Materimu</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<style>
+:root{--bg:#f3f5f1;--card:#fff;--ink:#1d2a24;--mut:#66746d;--line:#d9dfd9;--acc:#1f6f55;--accb:#e3f1ea;--ok:#1f7a45;--okb:#dff3e6;--bad:#b3392f;--badb:#f9e3e0;--warn:#a8650f}
+@media(prefers-color-scheme:dark){:root{--bg:#141a17;--card:#1c2420;--ink:#e6ede8;--mut:#93a39a;--line:#2e3a34;--acc:#5cc29c;--accb:#22362d;--ok:#6fd49a;--okb:#1c3527;--bad:#f08a80;--badb:#3a2220;--warn:#e0a458}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Georgia,"Times New Roman",serif}
+h1,h2,h3,button,input,select,label,.mut,.chip,.tabs{font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+header{padding:18px 5vw;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
+h1{margin:0;font-size:1.5rem;letter-spacing:-.02em}
+h2{font-size:1.15rem;margin:0 0 12px}
+h3{font-size:1rem;margin:18px 0 8px}
+.key{display:flex;gap:8px;flex:1;max-width:440px}
+.key input:first-child{flex:1}
+main{display:grid;grid-template-columns:minmax(0,370px) minmax(0,1fr);gap:20px;padding:20px 5vw;max-width:1240px;margin:auto}
+@media(max-width:820px){main{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px;margin-bottom:16px}
+input,select,textarea{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--ink);font:inherit;font-size:.95rem}
+textarea{min-height:84px;margin:10px 0 6px;resize:vertical}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button{cursor:pointer;border:1px solid var(--acc);background:var(--acc);color:var(--bg);padding:9px 14px;border-radius:7px;font-size:.92rem;font-weight:600}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.sec{background:transparent;color:var(--acc)}
+.sm{padding:5px 10px;font-size:.84rem}
+.drop{border:2px dashed var(--line);border-radius:10px;padding:20px;text-align:center;color:var(--mut);cursor:pointer;font-family:system-ui,sans-serif;font-size:.92rem}
+.drop.on,.drop:hover{border-color:var(--acc);background:var(--accb)}
+.item{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font-size:.88rem;font-family:system-ui,sans-serif;word-break:break-all}
+.item button{padding:1px 9px;background:none;color:var(--bad);border-color:var(--line)}
+.row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.g2 label{font-size:.82rem;color:var(--mut)}
+.mut{color:var(--mut);font-size:.9rem}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:14px;overflow-x:auto}
+.tab{background:none;color:var(--mut);border:0;border-bottom:3px solid transparent;border-radius:0;padding:8px 12px}
+.tab.on{color:var(--acc);border-bottom-color:var(--acc)}
+.q{border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:14px}
+.chip{display:inline-block;font-size:.75rem;padding:1px 8px;border-radius:99px;background:var(--accb);color:var(--acc);margin:0 6px 6px 0}
+.opt{display:block;width:100%;text-align:left;margin-top:8px;background:var(--bg);color:var(--ink);border:1px solid var(--line);font-weight:400}
+.opt.sel{border-color:var(--acc);background:var(--accb)}
+.opt.ok{background:var(--okb);border-color:var(--ok)}
+.opt.bad{background:var(--badb);border-color:var(--bad)}
+.exp{margin-top:10px;padding:10px 12px;border-left:3px solid var(--acc);background:var(--accb);font-size:.95rem}
+.exp.hint{border-color:var(--warn)}
+.bar{height:8px;background:var(--line);border-radius:5px;overflow:hidden;margin:4px 0 12px}
+.bar i{display:block;height:100%;background:var(--acc)}
+.bar i.low{background:var(--bad)}
+.fc{min-height:190px;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;border:2px solid var(--line);border-radius:12px;cursor:pointer;background:var(--bg);font-size:1.15rem}
+.fc.back{background:var(--accb);border-color:var(--acc);font-size:1rem}
+#score{position:sticky;top:0;background:var(--card);padding:8px 0;font-family:system-ui,sans-serif;font-weight:600;z-index:2;border-bottom:1px solid var(--line);margin-bottom:12px}
+#status{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);max-width:92vw;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font:.9rem system-ui,sans-serif;z-index:9;box-shadow:0 4px 14px #0004}
+#status:empty{display:none}
+#status.err{background:var(--bad);color:#fff}
+dt{font-weight:700;font-family:system-ui,sans-serif;margin-top:10px}
+dd{margin:2px 0 0}
+</style>
+</head>
+<body>
+<header>
+  <h1>Latih</h1>
+  <div class="key">
+    <input id="key" type="password" placeholder="Gemini API key" autocomplete="off" aria-label="Gemini API key">
+    <input id="model" value="gemini-2.5-flash" aria-label="Model" style="max-width:150px">
+  </div>
+</header>
+<main>
+<section>
+  <div class="card">
+    <h2>Materi</h2>
+    <div class="drop" id="drop" tabindex="0" role="button">Tarik file ke sini atau klik untuk memilih<br>PDF, DOCX, PPTX, TXT, MD, CSV, gambar, audio, video</div>
+    <input id="file" type="file" multiple hidden accept=".pdf,.docx,.pptx,.txt,.md,.csv,.json,.html,.png,.jpg,.jpeg,.webp,.mp3,.wav,.m4a,.mp4,.mov,.webm">
+    <div id="files"></div>
+    <div class="row" style="flex-wrap:nowrap">
+      <input id="url" placeholder="Link YouTube, artikel, atau sosmed" aria-label="Link">
+      <button id="addUrl" class="sec">Tambah</button>
+    </div>
+    <div id="links"></div>
+  </div>
+  <div class="card">
+    <h2>Pengaturan latihan</h2>
+    <div class="g2">
+      <label>Jumlah soal<select id="n"><option>5</option><option selected>10</option><option>15</option><option>20</option></select></label>
+      <label>Tingkat<select id="diff"><option>Mudah</option><option selected>Sedang</option><option>Sulit</option><option>Bertahap (mudah ke sulit)</option></select></label>
+      <label>Tipe soal<select id="type"><option value="campuran cerdas (pilihan ganda, benar/salah, isian singkat, esai)">Campuran cerdas</option><option value="pilihan ganda saja">Pilihan ganda</option><option value="isian singkat dan esai saja">Isian &amp; esai</option></select></label>
+      <label>Mode<select id="mode"><option value="latihan">Latihan (feedback langsung)</option><option value="ujian">Ujian (nilai di akhir)</option></select></label>
+      <label>Bahasa<select id="lang"><option>Indonesia</option><option>Inggris</option></select></label>
+    </div>
+    <div class="row"><button id="go" style="width:100%">Buat materi belajar &amp; soal</button></div>
+  </div>
+</section>
+<section class="card" id="out"></section>
+</main>
+<div id="status" role="status"></div>
+
+<script>
+const $=s=>document.querySelector(s);
+const S={files:[],links:[],quiz:null,ans:{},draft:{},mode:'latihan',tab:'learn',fc:0,flip:false,done:false,busy:false};
+const MAX=18*1024*1024;
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const md=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>');
+let tt;const status=(m,e)=>{const s=$('#status');s.textContent=m;s.className=e?'err':'';clearTimeout(tt);if(m&&(e||/siap|Selesai/.test(m)))tt=setTimeout(()=>s.textContent='',5000)};
+const save=()=>{try{localStorage.setItem('lq',JSON.stringify({quiz:S.quiz,ans:S.ans,draft:S.draft,mode:S.mode,done:S.done}))}catch(e){}};
+try{
+  $('#key').value=localStorage.getItem('gk')||'';$('#model').value=localStorage.getItem('gm')||$('#model').value;
+  const o=JSON.parse(localStorage.getItem('lq')||'null');
+  if(o&&o.quiz&&Array.isArray(o.quiz.questions)){Object.assign(S,o);S.tab='quiz';$('#mode').value=S.mode}
+}catch(e){}
+$('#mode').onchange=e=>{S.mode=e.target.value;if(S.quiz)render()};
+
+/* ---------- Materi ---------- */
+const drop=$('#drop');
+drop.onclick=()=>$('#file').click();
+drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('#file').click()}};
+drop.ondragover=e=>{e.preventDefault();drop.classList.add('on')};
+drop.ondragleave=()=>drop.classList.remove('on');
+drop.ondrop=e=>{e.preventDefault();drop.classList.remove('on');addFiles(e.dataTransfer.files)};
+$('#file').onchange=e=>{addFiles(e.target.files);e.target.value=''};
+const MIME={pdf:'application/pdf',png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',webp:'image/webp',mp3:'audio/mp3',wav:'audio/wav',m4a:'audio/aac',mp4:'video/mp4',mov:'video/mov',webm:'video/webm'};
+const b64=f=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result.split(',')[1]);r.onerror=rej;r.readAsDataURL(f)});
+const xmlText=x=>x.replace(/<\/(w:p|a:p)>/g,'\n').replace(/<[^>]+>/g,'').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&apos;/g,"'");
+const bytes=()=>S.files.reduce((a,f)=>a+(f.data?f.data.length*.75:0),0);
+async function addFiles(list){
+  for(const f of [...list]){
+    const ext=f.name.split('.').pop().toLowerCase();
+    if(S.files.some(x=>x.name===f.name&&x.size===f.size))continue;
+    try{
+      let item;
+      if(['txt','md','csv','json','html'].includes(ext)) item={text:await f.text()};
+      else if(ext==='docx'||ext==='pptx'){
+        const z=await JSZip.loadAsync(f);let t='';
+        if(ext==='docx') t=xmlText(await z.file('word/document.xml').async('string'));
+        else{const num=n=>+n.match(/slide(\d+)/)[1];
+          const sl=Object.keys(z.files).filter(n=>/^ppt\/slides\/slide\d+\.xml$/.test(n)).sort((a,b)=>num(a)-num(b));
+          for(const n of sl) t+=`\n[Slide ${num(n)}]\n`+xmlText(await z.file(n).async('string'));}
+        if(!t.trim()) throw new Error('kosong');
+        item={text:t};
+      }else if(MIME[ext]){
+        if(bytes()+f.size*1.37>MAX){status(`${f.name} melewati batas total 18 MB.`,1);continue}
+        item={mime:MIME[ext],data:await b64(f)};
+      }else{status(`Format .${ext} tidak didukung.`,1);continue}
+      S.files.push({name:f.name,size:f.size,...item});
+    }catch(e){status(`Gagal membaca ${f.name}.`,1)}
+  }
+  renderMat();
+}
+function renderMat(){
+  $('#files').innerHTML=S.files.map((f,i)=>`<div class="item"><span>${esc(f.name)} <span class="mut">${(f.size/1024).toFixed(0)} KB</span></span><button data-f="${i}" aria-label="Hapus ${esc(f.name)}">×</button></div>`).join('');
+  $('#links').innerHTML=S.links.map((l,i)=>`<div class="item"><span>${esc(l)}</span><button data-l="${i}" aria-label="Hapus link">×</button></div>`).join('');
+}
+$('#files').onclick=e=>{const i=e.target.dataset.f;if(i!=null){S.files.splice(+i,1);renderMat()}};
+$('#links').onclick=e=>{const i=e.target.dataset.l;if(i!=null){S.links.splice(+i,1);renderMat()}};
+$('#addUrl').onclick=addUrl;
+$('#url').onkeydown=e=>{if(e.key==='Enter')addUrl()};
+function addUrl(){
+  const v=$('#url').value.trim();
+  try{if(!/^https?:$/.test(new URL(v).protocol))throw 0}catch(e){return status('Link tidak valid. Awali dengan https://',1)}
+  if(!S.links.includes(v))S.links.push(v);
+  $('#url').value='';renderMat();
+}
+const isYT=u=>/^https?:\/\/(www\.|m\.)?(youtube\.com\/(watch|shorts|live)|youtu\.be\/)/i.test(u);
+
+/* ---------- API ---------- */
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const cfg=()=>{const key=$('#key').value.trim(),model=$('#model').value.trim()||'gemini-2.5-flash';if(!key)throw new Error('Isi Gemini API key dulu di kanan atas.');try{localStorage.setItem('gk',key);localStorage.setItem('gm',model)}catch(e){}return{key,model}};
+async function callGemini(key,models,body){
+  let last='Permintaan gagal.';
+  for(const m of [...new Set(models)]){
+    for(let t=0;t<3;t++){
+      try{
+        const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify(body)});
+        const d=await r.json().catch(()=>({}));
+        if(r.ok) return d;
+        last=d.error?.message||'Permintaan gagal ('+r.status+')';
+        if(![429,500,503,504].includes(r.status)) throw new Error(last);
+      }catch(e){
+        if(e instanceof TypeError) last='Koneksi gagal. Periksa internet kamu.';else throw e;
+      }
+      if(t<2){status(`Server Gemini sibuk. Mencoba lagi (${t+1}/2) dengan ${m}…`);await wait(2500*(t+1))}
+    }
+    status(`${m} masih sibuk, beralih ke model cadangan…`);
+  }
+  throw new Error(last+' Semua model sedang sibuk, coba lagi beberapa menit.');
+}
+function textOf(d){
+  const c=d.candidates?.[0];
+  if(!c) throw new Error('Permintaan ditolak'+(d.promptFeedback?.blockReason?' ('+d.promptFeedback.blockReason+')':'')+'. Coba materi lain.');
+  const t=(c.content?.parts||[]).map(p=>p.text||'').join('');
+  if(!t) throw new Error('Gemini tidak memberi jawaban'+(c.finishReason?' ('+c.finishReason+')':'')+'. Coba lagi.');
+  if(c.finishReason==='MAX_TOKENS') throw new Error('Jawaban terpotong. Kurangi jumlah soal atau materi.');
+  return t;
+}
+function parseJSON(t){
+  const a=t.indexOf('{'),b=t.lastIndexOf('}');
+  try{return JSON.parse(t.slice(a,b+1))}catch(e){throw new Error('Format jawaban Gemini tidak valid. Coba lagi.')}
+}
+const MODELS=m=>[m,'gemini-2.5-flash-lite','gemini-2.5-flash'];
+async function ask(parts,{json=true,tools=false}={}){
+  const {key,model}=cfg();
+  const body={contents:[{parts}],generationConfig:{maxOutputTokens:32768,temperature:.6}};
+  if(tools)body.tools=[{url_context:{}}];else if(json)body.generationConfig.responseMimeType='application/json';
+  return textOf(await callGemini(key,MODELS(model),body));
+}
+
+/* ---------- Generate ---------- */
+async function generate(focus=[]){
+  if(S.busy)return;
+  if(!S.files.length&&!S.links.length) return status('Tambahkan minimal satu file atau link materi.',1);
+  if(bytes()>MAX) return status('Total file media melebihi 18 MB.',1);
+  const parts=[],web=[];
+  S.files.forEach(f=>parts.push(f.text!==undefined?{text:`=== Materi: ${f.name} ===\n${f.text.slice(0,400000)}`}:{inline_data:{mime_type:f.mime,data:f.data}}));
+  S.links.forEach(l=>isYT(l)?parts.push({file_data:{file_uri:l}}):web.push(l));
+  const n=$('#n').value,L=$('#lang').value,old=S.quiz;
+  parts.push({text:`Kamu adalah tutor ahli dan pembuat soal. Gunakan HANYA isi materi di atas${web.length?' dan isi tautan ini (baca dengan alat URL): '+web.join(', '):''}.
+Buat ${n} soal tipe ${$('#type').value}, tingkat ${$('#diff').value}, bahasa ${L}.${focus.length?`\nFOKUS HANYA pada topik lemah siswa ini: ${focus.join('; ')}.`:''}${old?`\nJANGAN mengulang soal ini: ${old.questions.map(q=>q.q).join(' | ').slice(0,3000)}`:''}
+Aturan: sebar level kognitif (Ingat, Pahami, Terapkan, Analisis); soal menguji pemahaman, bukan hafalan sepele; opsi pengecoh harus masuk akal berdasarkan miskonsepsi umum; setiap soal diberi topik singkat (2-3 kata, konsisten antar soal); tiap soal punya hint yang memberi petunjuk tanpa membocorkan jawaban.
+Balas HANYA JSON:
+{"title":"judul topik","summary":"ringkasan materi 3-5 kalimat, boleh pakai **tebal**","concepts":[{"term":"istilah","definition":"definisi singkat"}],"questions":[
+{"type":"mcq","topic":"","level":"Pahami","q":"","options":["","","",""],"answer":0,"hint":"","explanation":"mengapa jawaban benar","wrong":"mengapa opsi lain salah","source":"bagian materi terkait"},
+{"type":"tf","topic":"","level":"Ingat","q":"pernyataan","answer":0,"hint":"","explanation":"","source":""},
+{"type":"short","topic":"","level":"Terapkan","q":"","answer":"kunci jawaban singkat","hint":"","explanation":"","source":""},
+{"type":"essay","topic":"","level":"Analisis","q":"","answer":"poin-poin kunci jawaban","hint":"","explanation":"","source":""}]}
+Untuk "tf", options otomatis ["Benar","Salah"] dan answer 0 jika benar, 1 jika salah. Untuk "mcq", answer adalah indeks opsi benar dan opsi tidak diawali huruf. Berikan 6-10 concepts. Jika materi tidak bisa dibaca, balas {"error":"alasan"}.`});
+  S.busy=true;$('#go').disabled=true;status('Gemini sedang membaca materi dan menyusun soal…');
+  try{
+    const j=parseJSON(await ask(parts,{tools:web.length>0}));
+    if(j.error)throw new Error(j.error);
+    const qs=(j.questions||[]).map(q=>{
+      q.type=String(q.type||'').toLowerCase();
+      if(q.type==='tf')q.options=['Benar','Salah'];
+      if(q.type==='tf'||q.type==='mcq'){
+        q.options=(q.options||[]).map(o=>String(o).replace(/^[A-Da-d][\.\)]\s+/,''));
+        let a=q.answer;if(typeof a==='string'){a=/^[A-Da-d]$/.test(a.trim())?a.trim().toUpperCase().charCodeAt(0)-65:q.options.findIndex(o=>o.toLowerCase()===a.trim().toLowerCase())}
+        q.answer=Number(a);
+        if(q.options.length<2||!(q.answer>=0&&q.answer<q.options.length))return null;
+        q.type='mcq';
+      }else{q.type='open';q.answer=String(q.answer??'')}
+      q.q=String(q.q||'');q.topic=q.topic||'Umum';
+      return q.q?q:null;
+    }).filter(Boolean);
+    if(!qs.length)throw new Error('Tidak ada soal valid yang dihasilkan. Coba lagi.');
+    S.quiz={title:focus.length&&old?old.title:j.title||'Latihan',summary:focus.length&&old?old.summary:j.summary||'',concepts:focus.length&&old?old.concepts:(j.concepts||[]),questions:qs};
+    S.ans={};S.draft={};S.done=false;S.fc=0;S.flip=false;S.tab=focus.length?'quiz':'learn';
+    render();status('Soal siap.');
+    $('#out').scrollIntoView({behavior:'smooth'});
+  }catch(e){status(e.message,1)}
+  S.busy=false;$('#go').disabled=false;
+}
+$('#go').onclick=()=>generate();
+
+async function grade(idx){
+  const Q=S.quiz.questions,items=[];
+  idx.forEach(i=>{const d=(S.draft[i]||'').trim();
+    if(!d)S.ans[i]={...S.ans[i],graded:1,score:0,fb:'Belum dijawab.'};
+    else items.push({i,question:Q[i].q,key:Q[i].answer,student_answer:d})});
+  if(!items.length)return;
+  const r=parseJSON(await ask([{text:`Kamu guru yang adil dan suportif. Nilai tiap jawaban siswa 0-100 terhadap kunci. Terima jawaban yang maknanya benar walau beda kata; beri nilai parsial untuk jawaban yang sebagian benar. Beri feedback singkat dalam bahasa ${$('#lang').value}: apa yang sudah benar dan apa yang masih kurang. Balas HANYA JSON {"results":[{"i":0,"score":80,"feedback":""}]}\n${JSON.stringify(items)}`}]));
+  items.forEach(it=>{const x=(r.results||[]).find(y=>y.i===it.i);
+    S.ans[it.i]={...S.ans[it.i],graded:1,score:Math.max(0,Math.min(100,+x?.score||0)),fb:x?.feedback||''}});
+}
+
+/* ---------- Tampilan ---------- */
+const shown=()=>S.mode==='latihan'||S.done;
+const frac=i=>{const q=S.quiz.questions[i],a=S.ans[i];if(!a)return null;
+  if(q.type==='mcq')return a.sel===undefined?null:(a.sel===q.answer?1:0);
+  return a.graded?a.score/100:null};
+function render(){
+  const Q=S.quiz,out=$('#out');
+  if(!Q){out.innerHTML='<p class="mut">Tambahkan materi (file atau link), lalu klik “Buat materi belajar &amp; soal”. Kamu akan mendapat ringkasan, kartu belajar, dan latihan yang dinilai AI.</p>';return}
+  const tabs=[['learn','Ringkasan'],['quiz','Latihan'],['cards','Kartu'],['res','Hasil']];
+  out.innerHTML=`<h2>${esc(Q.title)}</h2><div class="tabs">${tabs.map(([k,l])=>`<button class="tab ${S.tab===k?'on':''}" data-a="tab" data-k="${k}">${l}</button>`).join('')}</div>`+({learn:vLearn,quiz:vQuiz,cards:vCards,res:vRes}[S.tab]||vLearn)();
+  save();
+}
+function vLearn(){
+  const Q=S.quiz;
+  return `<p>${md(Q.summary)}</p>${Q.concepts.length?`<h3>Konsep kunci</h3><dl>${Q.concepts.map(c=>`<dt>${esc(c.term)}</dt><dd>${md(c.definition)}</dd>`).join('')}</dl>`:''}<div class="row"><button data-a="tab" data-k="quiz">Mulai latihan</button>${Q.concepts.length?'<button class="sec" data-a="tab" data-k="cards">Buka kartu belajar</button>':''}</div>`;
+}
+function vCards(){
+  const C=S.quiz.concepts;if(!C.length)return '<p class="mut">Tidak ada kartu untuk materi ini.</p>';
+  S.fc=Math.min(Math.max(S.fc,0),C.length-1);const c=C[S.fc];
+  return `<p class="mut">Kartu ${S.fc+1} dari ${C.length}. Ketuk kartu untuk melihat jawaban. Coba ingat dulu sebelum membalik.</p><div class="fc ${S.flip?'back':''}" data-a="flip" tabindex="0" role="button">${S.flip?md(c.definition):'<b>'+esc(c.term)+'</b>'}</div><div class="row"><button class="sec" data-a="fcn" data-d="-1" ${S.fc?'':'disabled'}>Sebelumnya</button><button data-a="fcn" data-d="1" ${S.fc<C.length-1?'':'disabled'}>Berikutnya</button></div>`;
+}
+function vQuiz(){
+  const Q=S.quiz.questions,sh=shown();
+  const fr=Q.map((_,i)=>frac(i)).filter(x=>x!==null);
+  const pct=Math.round(fr.reduce((a,b)=>a+b,0)/Q.length*100);
+  const ansd=Q.filter((q,i)=>{const a=S.ans[i]||{};return q.type==='mcq'?a.sel!==undefined:(a.graded||(S.draft[i]||'').trim())}).length;
+  let h=`<div id="score">Terjawab ${ansd}/${Q.length}${sh?` · Skor ${pct}%`:' · Mode ujian: nilai tampil setelah selesai'}</div>`;
+  Q.forEach((q,i)=>{
+    const a=S.ans[i]||{};
+    h+=`<div class="q"><span class="chip">${esc(q.topic)}</span>${q.level?`<span class="chip">${esc(q.level)}</span>`:''}<div><b>${i+1}. ${md(q.q)}</b></div>`;
+    if(q.type==='mcq'){
+      const rev=sh&&(a.sel!==undefined||S.done);
+      h+=q.options.map((o,j)=>`<button class="opt ${rev?(j===q.answer?'ok':j===a.sel?'bad':''):(a.sel===j?'sel':'')}" data-a="opt" data-i="${i}" data-j="${j}" ${rev?'disabled':''}>${String.fromCharCode(65+j)}. ${esc(o)}</button>`).join('');
+      if(rev){
+        h+=`<div class="exp">${a.sel===undefined?'<b>Tidak dijawab.</b> ':a.sel===q.answer?'<b>Benar.</b> ':'<b>Belum tepat.</b> '}${md(q.explanation)}${q.wrong?`<br><br><b>Kenapa opsi lain salah:</b> ${md(q.wrong)}`:''}${q.source?`<br><span class="mut">Sumber: ${esc(q.source)}</span>`:''}</div>`;
+      }
+    }else{
+      h+=`<textarea data-i="${i}" placeholder="Tulis jawabanmu dengan kata-katamu sendiri…" aria-label="Jawaban soal ${i+1}" ${a.graded?'disabled':''}>${esc(S.draft[i]||'')}</textarea>`;
+      if(a.graded){
+        h+=`<div class="bar"><i class="${a.score<60?'low':''}" style="width:${a.score}%"></i></div><div class="exp"><b>Nilai ${a.score}/100.</b> ${md(a.fb)}<br><br><b>Kunci:</b> ${md(q.answer)}<br>${md(q.explanation)}${q.source?`<br><span class="mut">Sumber: ${esc(q.source)}</span>`:''}</div>`;
+      }else if(S.mode==='latihan')h+=`<button data-a="check" data-i="${i}">Periksa jawaban</button> `;
+    }
+    const rv=q.type==='mcq'?(sh&&(a.sel!==undefined||S.done)):a.graded;
+    if(!rv&&q.hint)h+=a.hint?`<div class="exp hint"><b>Petunjuk:</b> ${md(q.hint)}</div>`:` <button class="sec sm" data-a="hint" data-i="${i}">Petunjuk</button>`;
+    if(rv)h+=` <button class="sec sm" data-a="simple" data-i="${i}">${a.simple?'Jelaskan lagi dengan cara lain':'Jelaskan lebih sederhana'}</button>${a.simple?`<div class="exp">${md(a.simple)}</div>`:''}`;
+    h+='</div>';
+  });
+  if(!S.done&&S.mode==='ujian')h+=`<button data-a="finish" ${ansd?'':'disabled'}>Selesai &amp; periksa semua</button>`;
+  else if(sh&&ansd)h+=`<button data-a="tab" data-k="res">Lihat hasil &amp; analisis</button>`;
+  return h;
+}
+function topicStats(){
+  const t={};
+  S.quiz.questions.forEach((q,i)=>{const f=frac(i);if(f===null||!shown())return;const k=q.topic;(t[k]=t[k]||{s:0,n:0});t[k].s+=f;t[k].n++});
+  return t;
+}
+function vRes(){
+  const t=topicStats(),ent=Object.entries(t),n=ent.reduce((a,[,v])=>a+v.n,0);
+  if(!n)return `<p class="mut">${S.mode==='ujian'&&!S.done?'Selesaikan ujian dulu untuk melihat hasil.':'Jawab beberapa soal dulu untuk melihat analisis.'}</p>`;
+  const tot=Math.round(ent.reduce((a,[,v])=>a+v.s,0)/n*100),weak=ent.filter(([,v])=>v.s/v.n<.7).map(e=>e[0]);
+  return `<h3 style="margin-top:0">Skor: ${tot}%</h3><div class="bar"><i class="${tot<60?'low':''}" style="width:${tot}%"></i></div><h3>Penguasaan per topik</h3>${ent.map(([k,v])=>{const p=Math.round(v.s/v.n*100);return `<div>${esc(k)} <span class="mut">${p}% (${v.n} soal)</span></div><div class="bar"><i class="${p<70?'low':''}" style="width:${p}%"></i></div>`}).join('')}
+  <p>${weak.length?`Topik yang perlu diulang: <b>${weak.map(esc).join(', ')}</b>. Baca lagi ringkasan, lalu coba latihan khusus topik ini.`:'Penguasaanmu sudah bagus di semua topik. Coba tingkat lebih sulit untuk tantangan baru.'}</p>
+  <div class="row">${weak.length?'<button data-a="weak">Latihan topik lemah</button>':''}<button class="sec" data-a="again">Ulangi soal ini</button><button class="sec" data-a="new">Soal baru</button></div>`;
+}
+
+/* ---------- Interaksi ---------- */
+$('#out').addEventListener('input',e=>{const i=e.target.dataset.i;if(e.target.tagName==='TEXTAREA'&&i!=null)S.draft[i]=e.target.value});
+$('#out').addEventListener('change',e=>{if(e.target.tagName==='TEXTAREA')save()});
+$('#out').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('fc')){e.preventDefault();S.flip=!S.flip;render()}});
+$('#out').addEventListener('click',async e=>{
+  const t=e.target.closest('[data-a]');if(!t||!S.quiz)return;
+  const a=t.dataset.a,i=+t.dataset.i,Q=S.quiz.questions;
+  const busy=async fn=>{if(S.busy)return;S.busy=true;t.disabled=true;try{await fn()}catch(err){status(err.message,1)}S.busy=false;render()};
+  if(a==='tab'){S.tab=t.dataset.k;render()}
+  else if(a==='flip'){S.flip=!S.flip;render()}
+  else if(a==='fcn'){S.fc+=+t.dataset.d;S.flip=false;render()}
+  else if(a==='opt'){S.ans[i]=S.ans[i]||{};if(shown()&&S.ans[i].sel!==undefined)return;S.ans[i].sel=+t.dataset.j;render()}
+  else if(a==='hint'){S.ans[i]=S.ans[i]||{};S.ans[i].hint=1;render()}
+  else if(a==='check'){if(!(S.draft[i]||'').trim())return status('Tulis jawabanmu dulu.',1);status('Memeriksa jawaban…');await busy(async()=>{await grade([i]);status('')})}
+  else if(a==='finish'){status('Memeriksa semua jawaban…');await busy(async()=>{S.done=true;const idx=Q.map((q,k)=>k).filter(k=>Q[k].type==='open'&&!(S.ans[k]||{}).graded);
+    try{await grade(idx)}catch(err){S.done=false;throw err}S.tab='res';status('Selesai. Hasil siap.')})}
+  else if(a==='simple'){status('Menyiapkan penjelasan…');await busy(async()=>{const q=Q[i];
+    S.ans[i].simple=await ask([{text:`Jelaskan dengan bahasa ${$('#lang').value} yang sangat sederhana, seperti ke pelajar pemula, dengan analogi sehari-hari dan maksimal 5 kalimat, mengapa jawaban soal berikut benar.\nSoal: ${q.q}\nJawaban benar: ${q.type==='mcq'?q.options[q.answer]:q.answer}\nPenjelasan awal: ${q.explanation}${S.ans[i].simple?'\nPenjelasan sebelumnya kurang jelas, gunakan analogi yang berbeda.':''}`}],{json:false});status('')})}
+  else if(a==='again'){S.ans={};S.draft={};S.done=false;S.tab='quiz';render()}
+  else if(a==='new')generate();
+  else if(a==='weak')generate(Object.entries(topicStats()).filter(([,v])=>v.s/v.n<.7).map(e=>e[0]));
+});
+render();
+</script>
+</body>
+</html>
